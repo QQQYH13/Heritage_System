@@ -188,7 +188,9 @@ chore:    构建/工具/杂项
 - [x] 前端骨架（Vite + Vue3 + Element Plus + Router + Axios）
 - [x] 前端页面（用户端 13 页 + 管理端 12 页，已构建通过并联调验证）
 - [x] 图片上传功能（管理端封面/图片上传，`/api/admin/upload`）
-- [x] 非遗/活动图片填充（22 张真实图片已内置 `frontend/public/upload/`，来源 Wikimedia Commons）
+- [x] 非遗/活动/资讯图片填充（22 张非遗封面 + 2 张活动图 + 4 张资讯封面，已内置 `frontend/public/upload/`，来源 Wikimedia Commons）
+- [x] 视频播放（用户端视频页点击封面弹窗播放；演示视频用国内可达地址，可在管理端替换为本地视频）
+- [x] 非遗介绍内容扩充（20 项非遗详细介绍已扩写为完整段落）
 - [x] 统计图表（管理端看板 ECharts：分类/级别分布、浏览量 TOP5、报名状态）
 - [x] 部署打包（`deploy.sh` 一键打包，单 jar 运行前后端）
 

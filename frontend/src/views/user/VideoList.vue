@@ -3,7 +3,7 @@
     <el-row :gutter="20">
       <el-col v-for="v in list" :key="v.id" :xs="12" :sm="8" :md="6">
         <el-card class="heritage-card" shadow="hover">
-          <div class="cover" :style="{ backgroundImage: `url(${v.cover})` }">
+          <div class="cover" :style="{ backgroundImage: `url(${v.cover})` }" @click="play(v)">
             <div class="play-icon"><el-icon><VideoPlay /></el-icon></div>
           </div>
           <div class="name">{{ v.title }}</div>
@@ -12,6 +12,17 @@
       </el-col>
     </el-row>
     <el-empty v-if="!list.length" description="暂无视频" />
+
+    <el-dialog v-model="playerVisible" :title="current.title || '视频播放'" width="720px" destroy-on-close>
+      <video
+        v-if="current.url"
+        :src="current.url"
+        controls
+        autoplay
+        style="width: 100%; border-radius: 6px; background: #000; display: block"
+      ></video>
+      <div v-if="current.description" class="player-desc">{{ current.description }}</div>
+    </el-dialog>
   </div>
 </template>
 
@@ -20,6 +31,13 @@ import { ref, onMounted } from 'vue'
 import request from '@/utils/request'
 
 const list = ref([])
+const playerVisible = ref(false)
+const current = ref({})
+
+function play(v) {
+  current.value = v
+  playerVisible.value = true
+}
 
 onMounted(async () => {
   const r = await request.get('/user/video/list')
@@ -38,6 +56,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
 .play-icon {
   width: 50px;
@@ -49,6 +68,11 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   font-size: 24px;
+  transition: transform 0.2s;
+}
+.cover:hover .play-icon {
+  transform: scale(1.1);
+  background: rgba(0, 0, 0, 0.65);
 }
 .name {
   font-weight: bold;
@@ -61,5 +85,11 @@ onMounted(async () => {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.player-desc {
+  margin-top: 12px;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.7;
 }
 </style>
