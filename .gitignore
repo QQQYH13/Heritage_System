@@ -8,10 +8,7 @@ target/
 .kotlin
 
 # ===== IntelliJ IDEA =====
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -57,9 +54,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# ===== 上传文件（本地测试产生的文件不上传）=====
+# ===== 上传文件（后端运行时上传目录，本地测试产生的文件不上传）=====
 backend/upload/
-frontend/public/upload/
+# 注：frontend/public/upload/ 下的预置非遗/活动图片需提交，勿忽略
 
 # ===== 系统 =====
 .DS_Store

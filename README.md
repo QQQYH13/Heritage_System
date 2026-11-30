@@ -184,7 +184,23 @@ chore:    构建/工具/杂项
 
 - [x] 数据库脚本（13 张表 + 初始数据）
 - [x] 后端骨架（启动类、统一返回、全局异常、JWT、跨域、权限注解）
-- [ ] 后端业务代码（实体/Mapper/Service/Controller，13 个模块）
-- [ ] 前端骨架（Vite + Vue3 + Element Plus + Router + Axios）
-- [ ] 前端页面（用户端 + 管理端）
-- [ ] 数据统计图表、文件上传、联调部署
+- [x] 后端业务代码（13 实体 + 13 Mapper + 13 Service + 22 Controller，全部接口已联通）
+- [x] 前端骨架（Vite + Vue3 + Element Plus + Router + Axios）
+- [x] 前端页面（用户端 13 页 + 管理端 12 页，已构建通过并联调验证）
+- [x] 图片上传功能（管理端封面/图片上传，`/api/admin/upload`）
+- [x] 非遗/活动图片填充（22 张真实图片已内置 `frontend/public/upload/`，来源 Wikimedia Commons）
+- [ ] 数据统计图表、联调部署
+
+> 后端接口已全部实现并自测通过。启动：`MYSQL_PASSWORD=你的密码 mvn -f backend/pom.xml spring-boot:run`（或 `mvn package` 后 `java -jar target/heritage-backend-1.0.0.jar`）。
+>
+> 前端：`cd frontend && npm install && npm run dev`，访问 `http://localhost:5173`。管理端 `/admin/login`（admin/123456），用户端 `/login`（user/123456）。
+
+---
+
+## 九、文件上传说明
+
+- **上传接口**：`POST /api/admin/upload`（需管理员登录），表单字段名 `file`，仅支持图片（jpg/png/gif/webp/bmp，≤20MB）。
+- **保存位置**：`application.yml` 中 `file.upload-path`（默认 `D:/heritage/upload/`），按日期自动分目录，返回 `/upload/yyyy/MM/dd/xxx.jpg`。
+- **访问方式**：后端将 `/upload/**` 映射到上传目录；前端 Vite 已代理 `/upload` 到 8080，图片 URL 直接可用。
+- **预置图片**：20 张非遗封面 + 2 张活动图已放在 `frontend/public/upload/`（约 5.7MB，随 git 提交）。轮播图与视频封面复用对应非遗封面，无需单独找图。
+- **前端组件**：`frontend/src/components/ImageUpload.vue`，已接入管理端的非遗/活动/资讯/轮播/视频封面字段，点击即可上传替换。
