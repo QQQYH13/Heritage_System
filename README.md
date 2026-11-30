@@ -189,7 +189,8 @@ chore:    构建/工具/杂项
 - [x] 前端页面（用户端 13 页 + 管理端 12 页，已构建通过并联调验证）
 - [x] 图片上传功能（管理端封面/图片上传，`/api/admin/upload`）
 - [x] 非遗/活动图片填充（22 张真实图片已内置 `frontend/public/upload/`，来源 Wikimedia Commons）
-- [ ] 数据统计图表、联调部署
+- [x] 统计图表（管理端看板 ECharts：分类/级别分布、浏览量 TOP5、报名状态）
+- [x] 部署打包（`deploy.sh` 一键打包，单 jar 运行前后端）
 
 > 后端接口已全部实现并自测通过。启动：`MYSQL_PASSWORD=你的密码 mvn -f backend/pom.xml spring-boot:run`（或 `mvn package` 后 `java -jar target/heritage-backend-1.0.0.jar`）。
 >
@@ -204,3 +205,34 @@ chore:    构建/工具/杂项
 - **访问方式**：后端将 `/upload/**` 映射到上传目录；前端 Vite 已代理 `/upload` 到 8080，图片 URL 直接可用。
 - **预置图片**：20 张非遗封面 + 2 张活动图已放在 `frontend/public/upload/`（约 5.7MB，随 git 提交）。轮播图与视频封面复用对应非遗封面，无需单独找图。
 - **前端组件**：`frontend/src/components/ImageUpload.vue`，已接入管理端的非遗/活动/资讯/轮播/视频封面字段，点击即可上传替换。
+
+---
+
+## 十、部署打包（单 jar）
+
+将前端构建产物整合进后端，打成一个可执行 jar，只需 `java -jar` 即可运行整个系统（前端页面 + 接口 + 图片）。
+
+### 一键打包（Git Bash / Linux / macOS）
+
+```bash
+bash deploy.sh
+```
+
+脚本依次执行：构建前端 → 复制 `dist` 到后端 `resources/static` → `mvn package`。产物为 `backend/target/heritage-backend-1.0.0.jar`。
+
+### 运行
+
+```bash
+# 需先确保 MySQL 已建库并导入 sql/heritage_system.sql
+MYSQL_PASSWORD=你的密码 java -jar backend/target/heritage-backend-1.0.0.jar
+# Windows PowerShell：
+#   $env:MYSQL_PASSWORD="你的密码"; java -jar backend/target/heritage-backend-1.0.0.jar
+```
+
+启动后访问 **http://localhost:8080**（前端采用 hash 路由，地址形如 `http://localhost:8080/#/home`）。
+
+### 说明
+
+- 前端路由使用 **hash 模式**（`#/xxx`），单 jar 部署无需额外配置 SPA 回退，刷新任意页面都不会 404。
+- 预置图片随 jar 内置（`classpath:/static/upload/`），上传图片存本地 `file.upload-path` 目录，二者均可通过 `/upload/**` 访问。
+- 开发环境仍可前后端分离运行：后端 `mvn spring-boot:run`（8080）+ 前端 `npm run dev`（5173，已代理 `/api` 与 `/upload`）。

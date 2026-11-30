@@ -58,6 +58,9 @@ pnpm-debug.log*
 backend/upload/
 # 注：frontend/public/upload/ 下的预置非遗/活动图片需提交，勿忽略
 
+# ===== 前端构建产物（部署时由 deploy.sh 复制到后端 static）=====
+backend/src/main/resources/static/
+
 # ===== 系统 =====
 .DS_Store
 Thumbs.db

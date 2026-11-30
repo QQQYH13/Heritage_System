@@ -25,7 +25,7 @@ request.interceptors.response.use(
     if (res.code === 401) {
       ElMessage.error(res.msg || '请先登录')
       clearAuth()
-      const isAdmin = window.location.pathname.startsWith('/admin')
+      const isAdmin = window.location.hash.startsWith('#/admin')
       router.push(isAdmin ? '/admin/login' : '/login')
       return Promise.reject(res)
     }

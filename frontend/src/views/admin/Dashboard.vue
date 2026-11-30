@@ -5,38 +5,126 @@
         <el-card class="stat-card" shadow="hover">
           <div class="stat-num">{{ s.value }}</div>
           <div class="stat-label">{{ s.label }}</div>
+          <div v-if="s.pending" class="pending">待处理 {{ s.pending }}</div>
         </el-card>
       </el-col>
     </el-row>
 
-    <el-card style="margin-top: 20px">
-      <template #header>欢迎使用非遗文化管理系统后台</template>
-      <p style="line-height: 2">
-        您可以在左侧菜单管理：非遗项目、分类、轮播图、视频、资讯、公告、活动，以及审核报名、管理评论与反馈。<br />
-        系统共包含 13 张数据表，覆盖非遗展示、宣传、活动报名、收藏、评论、意见反馈等完整功能。
-      </p>
-    </el-card>
+    <el-row :gutter="20" style="margin-top: 20px">
+      <el-col :xs="24" :md="12">
+        <el-card shadow="hover">
+          <template #header>非遗分类分布</template>
+          <div ref="categoryRef" class="chart"></div>
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :md="12">
+        <el-card shadow="hover">
+          <template #header>非遗级别分布</template>
+          <div ref="levelRef" class="chart"></div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="20" style="margin-top: 20px">
+      <el-col :xs="24" :md="12">
+        <el-card shadow="hover">
+          <template #header>浏览量 TOP5 非遗</template>
+          <div ref="topRef" class="chart"></div>
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :md="12">
+        <el-card shadow="hover">
+          <template #header>报名状态分布</template>
+          <div ref="signupRef" class="chart"></div>
+        </el-card>
+      </el-col>
+    </el-row>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import * as echarts from 'echarts'
 import request from '@/utils/request'
 
 const stats = ref([
-  { label: '非遗项目', value: 0, url: '/admin/heritage/list' },
-  { label: '资讯', value: 0, url: '/admin/news/list' },
-  { label: '活动', value: 0, url: '/admin/activity/list' },
-  { label: '报名', value: 0, url: '/admin/signup/list' },
-  { label: '评论', value: 0, url: '/admin/comment/list' },
-  { label: '反馈', value: 0, url: '/admin/feedback/list' }
+  { label: '非遗项目', key: 'heritageCount', pending: 0 },
+  { label: '资讯', key: 'newsCount', pending: 0 },
+  { label: '活动', key: 'activityCount', pending: 0 },
+  { label: '报名', key: 'signupCount', pendingKey: 'pendingSignupCount', pending: 0 },
+  { label: '评论', key: 'commentCount', pending: 0 },
+  { label: '反馈', key: 'feedbackCount', pendingKey: 'pendingFeedbackCount', pending: 0 }
 ])
 
-onMounted(async () => {
-  for (const s of stats.value) {
-    const r = await request.get(s.url, { params: { page: 1, size: 1 } })
-    s.value = r.data?.total || 0
-  }
+const categoryRef = ref()
+const levelRef = ref()
+const topRef = ref()
+const signupRef = ref()
+let charts = []
+
+function renderChart(el, option) {
+  if (!el) return
+  const chart = echarts.init(el)
+  chart.setOption(option)
+  charts.push(chart)
+}
+
+const AXIS = { left: 48, right: 20, top: 20, bottom: 40 }
+
+async function load() {
+  const r = await request.get('/admin/stats/dashboard')
+  const d = r.data || {}
+  stats.value.forEach(s => {
+    s.value = d[s.key] || 0
+    s.pending = s.pendingKey ? (d[s.pendingKey] || 0) : 0
+  })
+
+  renderChart(categoryRef.value, {
+    tooltip: { trigger: 'axis' },
+    grid: AXIS,
+    xAxis: { type: 'category', data: (d.categoryDist || []).map(i => i.name), axisLabel: { rotate: 30, fontSize: 11 } },
+    yAxis: { type: 'value', minInterval: 1 },
+    series: [{ type: 'bar', data: (d.categoryDist || []).map(i => i.value), itemStyle: { color: '#409eff' }, barMaxWidth: 30 }]
+  })
+
+  renderChart(levelRef.value, {
+    tooltip: { trigger: 'item' },
+    series: [{
+      type: 'pie', radius: ['40%', '65%'], data: d.levelDist || [],
+      label: { formatter: '{b}: {c}' }
+    }]
+  })
+
+  renderChart(topRef.value, {
+    tooltip: { trigger: 'axis' },
+    grid: AXIS,
+    xAxis: { type: 'category', data: (d.topHeritage || []).map(i => i.name), axisLabel: { rotate: 20, fontSize: 11 } },
+    yAxis: { type: 'value' },
+    series: [{ type: 'bar', data: (d.topHeritage || []).map(i => i.value), itemStyle: { color: '#67c23a' }, barMaxWidth: 30 }]
+  })
+
+  renderChart(signupRef.value, {
+    tooltip: { trigger: 'item' },
+    series: [{
+      type: 'pie', radius: '62%', data: d.signupDist || [],
+      label: { formatter: '{b}: {c}' }
+    }]
+  })
+}
+
+function resize() {
+  charts.forEach(c => c.resize())
+}
+
+onMounted(() => {
+  load()
+  window.addEventListener('resize', resize)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', resize)
+  charts.forEach(c => c.dispose())
+  charts = []
 })
 </script>
 
@@ -52,5 +140,14 @@ onMounted(async () => {
 .stat-label {
   color: #888;
   margin-top: 6px;
+}
+.pending {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #e6a23c;
+}
+.chart {
+  width: 100%;
+  height: 320px;
 }
 </style>
