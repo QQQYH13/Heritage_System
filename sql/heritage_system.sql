@@ -337,8 +337,8 @@ INSERT INTO banner (heritage_id, title, image, sort, status) VALUES
 
 -- 宣传视频
 INSERT INTO video (title, cover, url, description, status) VALUES
-('昆曲《牡丹亭》选段', '/upload/heritage/kunqu.jpg', 'https://media.w3.org/2010/05/sintel/trailer.mp4', '经典昆曲剧目《牡丹亭》精彩选段欣赏', 1),
-('中国剪纸技艺展示', '/upload/heritage/jianzhi.jpg', 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4', '非遗传承人现场演示传统剪纸技艺', 1),
+('黄梅戏《天仙配》选段', '/upload/heritage/kunqu.jpg', 'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4f/Fairy_Couple_%E5%A4%AB%E5%A6%BB%E5%8F%8C%E5%8F%8C%E6%8A%8A%E5%AE%B6%E8%BF%98.ogv/Fairy_Couple_%E5%A4%AB%E5%A6%BB%E5%8F%8C%E5%8F%8C%E6%8A%8A%E5%AE%B6%E8%BF%98.ogv.240p.vp9.webm', '经典黄梅戏《天仙配》唱段「夫妻双双把家还」欣赏', 1),
+('中国书法·研墨演示', '/upload/heritage/shufa.jpg', 'https://upload.wikimedia.org/wikipedia/commons/d/de/Ink_grinding.webmhd.webm', '中国传统书法研墨技艺演示', 1),
 ('太极拳教学演示', '/upload/heritage/taiji.jpg', 'https://upload.wikimedia.org/wikipedia/commons/9/9d/Tai_Chi_Arround_the_World_%28Cap_4%29_Funchal.webm', '二十四式太极拳动作分解教学', 1);
 
 -- 通知公告
