@@ -16,9 +16,22 @@ import java.util.Map;
  */
 public class JwtUtil {
 
-    private static final String SECRET = "heritage-system-secret-key-please-change-this-2026";
+    /** 签名密钥：优先读环境变量 JWT_SECRET，未设置时用开发默认值（生产环境务必设置） */
+    private static final String SECRET = resolveSecret();
     /** 过期时间：7 天（毫秒） */
     private static final long EXPIRE = 7 * 24 * 60 * 60 * 1000L;
+
+    private static String resolveSecret() {
+        String secret = System.getenv("JWT_SECRET");
+        if (secret == null || secret.isBlank()) {
+            secret = System.getProperty("JWT_SECRET");
+        }
+        if (secret == null || secret.isBlank()) {
+            // 仅本地开发兜底，切勿用于生产
+            secret = "heritage-system-secret-key-please-change-this-2026";
+        }
+        return secret;
+    }
 
     private static SecretKey getKey() {
         return Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));

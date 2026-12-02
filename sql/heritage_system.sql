@@ -14,7 +14,7 @@ USE heritage_system;
 CREATE TABLE admin (
     id          INT          NOT NULL AUTO_INCREMENT COMMENT '管理员ID',
     username    VARCHAR(50)  NOT NULL COMMENT '登录账号',
-    password    VARCHAR(100) NOT NULL COMMENT '登录密码(MD5)',
+    password    VARCHAR(100) NOT NULL COMMENT '登录密码(BCrypt)',
     name        VARCHAR(50)  DEFAULT NULL COMMENT '姓名',
     avatar      VARCHAR(255) DEFAULT NULL COMMENT '头像',
     phone       VARCHAR(20)  DEFAULT NULL COMMENT '手机号',
@@ -33,7 +33,7 @@ CREATE TABLE admin (
 CREATE TABLE `user` (
     id          INT          NOT NULL AUTO_INCREMENT COMMENT '用户ID',
     username    VARCHAR(50)  NOT NULL COMMENT '登录账号',
-    password    VARCHAR(100) NOT NULL COMMENT '登录密码(MD5)',
+    password    VARCHAR(100) NOT NULL COMMENT '登录密码(BCrypt)',
     nickname    VARCHAR(50)  DEFAULT NULL COMMENT '昵称',
     avatar      VARCHAR(255) DEFAULT NULL COMMENT '头像',
     phone       VARCHAR(20)  DEFAULT NULL COMMENT '手机号',
@@ -220,13 +220,13 @@ CREATE TABLE feedback (
 -- 初始数据
 -- =============================================================
 
--- 管理员（账号 admin / 密码 123456，MD5加密）
+-- 管理员（账号 admin / 密码 123456，BCrypt 加密）
 INSERT INTO admin (username, password, name, role, status) VALUES
-('admin', 'e10adc3949ba59abbe56e057f20f883e', '系统管理员', 'admin', 1);
+('admin', '$2a$10$VLw3VT24v5lBQxmcJBwDVOAMOqZSzEFND3F.4YZaD7LZ/mcuOFxmW', '系统管理员', 'admin', 1);
 
--- 测试用户（账号 user / 密码 123456）
+-- 测试用户（账号 user / 密码 123456，BCrypt 加密）
 INSERT INTO `user` (username, password, nickname, sex, status) VALUES
-('user', 'e10adc3949ba59abbe56e057f20f883e', '演示用户', 1, 1);
+('user', '$2a$10$PBBIA53fSG/zkqpEW2pcWOnwbJFF/W67xj1M9t86VfW1KEq3DoFRa', '演示用户', 1, 1);
 
 -- 非遗十大分类
 INSERT INTO category (name, description, sort) VALUES

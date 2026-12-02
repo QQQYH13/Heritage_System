@@ -24,7 +24,13 @@
       <el-form label-width="90px">
         <el-form-item label="标题"><el-input v-model="form.title" /></el-form-item>
         <el-form-item label="封面"><ImageUpload v-model="form.cover" /></el-form-item>
-        <el-form-item label="视频地址"><el-input v-model="form.url" placeholder="/upload/video/xxx.mp4" /></el-form-item>
+        <el-form-item label="视频地址">
+          <el-input v-model="form.url" placeholder="支持直链视频(.mp4/.webm)或 B 站视频链接" />
+          <el-upload :show-file-list="false" :http-request="doUploadVideo" accept="video/*" style="margin-top: 8px">
+            <el-button size="small" type="primary" plain>上传本地视频文件</el-button>
+          </el-upload>
+          <div class="form-tip">可直接「上传本地视频」，上传后自动填入 /upload/... 地址；也可填外部直链或 B 站视频链接。</div>
+        </el-form-item>
         <el-form-item label="描述"><el-input v-model="form.description" type="textarea" /></el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">
@@ -66,6 +72,14 @@ function openEdit(row) {
   Object.assign(form, row)
   dialogVisible.value = true
 }
+async function doUploadVideo(options) {
+  const fd = new FormData()
+  fd.append('file', options.file)
+  const res = await request.post('/admin/upload', fd, { timeout: 0 })
+  form.url = res.data
+  ElMessage.success('上传成功，已填入视频地址')
+}
+
 async function submit() {
   if (!form.title || !form.url) {
     ElMessage.warning('请填写标题和视频地址')
@@ -92,5 +106,11 @@ onMounted(load)
 <style scoped>
 .toolbar {
   margin-bottom: 16px;
+}
+.form-tip {
+  font-size: 12px;
+  color: #999;
+  line-height: 1.5;
+  margin-top: 4px;
 }
 </style>

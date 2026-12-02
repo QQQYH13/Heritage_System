@@ -12,8 +12,8 @@ spring:
     password: ${MYSQL_PASSWORD:123456}
   servlet:
     multipart:
-      max-file-size: 20MB
-      max-request-size: 50MB
+      max-file-size: 200MB
+      max-request-size: 220MB
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: Asia/Shanghai
@@ -27,12 +27,16 @@ mybatis:
 
 # 自定义配置
 jwt:
-  # 签名密钥（生产环境请修改）
-  secret: heritage-system-secret-key-please-change-this-2026
+  # 签名密钥由环境变量 JWT_SECRET 提供（JwtUtil 读取），未设置时用开发默认值；生产环境务必设置
   # token 过期时间（天）
   expire: 7
   # 请求头名称
   header: Authorization
+
+# 跨域允许的前端来源（逗号分隔），仅前后端分离开发时需要；单 jar 部署前后端同源，不受此影响
+app:
+  cors:
+    allowed-origins: http://localhost:5173,http://localhost:8080,http://127.0.0.1:5173,http://127.0.0.1:8080
 
 # 文件上传保存路径（本地磁盘）
 file:

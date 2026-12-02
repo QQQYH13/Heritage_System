@@ -16,15 +16,18 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * 管理端文件上传（图片）
+ * 管理端文件上传（图片 / 视频）
  */
 @RequireAdmin
 @RestController
 @RequestMapping("/api/admin/upload")
 public class FileController {
 
-    private static final List<String> ALLOWED_EXT = List.of(
+    private static final List<String> ALLOWED_IMAGE_EXT = List.of(
             ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp");
+
+    private static final List<String> ALLOWED_VIDEO_EXT = List.of(
+            ".mp4", ".webm", ".mov", ".m4v", ".avi", ".mkv", ".flv");
 
     @Value("${file.upload-path}")
     private String uploadPath;
@@ -39,8 +42,9 @@ public class FileController {
         if (original != null && original.lastIndexOf('.') >= 0) {
             ext = original.substring(original.lastIndexOf('.'));
         }
-        if (!ALLOWED_EXT.contains(ext.toLowerCase())) {
-            return Result.error("仅支持图片文件（jpg/png/gif/webp/bmp）");
+        String lower = ext.toLowerCase();
+        if (!ALLOWED_IMAGE_EXT.contains(lower) && !ALLOWED_VIDEO_EXT.contains(lower)) {
+            return Result.error("仅支持图片(jpg/png/gif/webp/bmp)或视频(mp4/webm/mov/avi/mkv)文件");
         }
         // 按日期分目录存储，避免单目录文件过多
         String dateDir = LocalDate.now().toString().replace("-", "/");

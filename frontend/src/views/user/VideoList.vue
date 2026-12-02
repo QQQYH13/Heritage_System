@@ -14,8 +14,17 @@
     <el-empty v-if="!list.length" description="暂无视频" />
 
     <el-dialog v-model="playerVisible" :title="current.title || '视频播放'" width="720px" destroy-on-close>
+      <iframe
+        v-if="isBilibili(current.url)"
+        :src="bilibiliEmbed(current.url)"
+        class="player-frame"
+        frameborder="0"
+        scrolling="no"
+        allowfullscreen
+        referrerpolicy="no-referrer"
+      ></iframe>
       <video
-        v-if="current.url"
+        v-else-if="current.url"
         :src="current.url"
         controls
         autoplay
@@ -37,6 +46,17 @@ const current = ref({})
 function play(v) {
   current.value = v
   playerVisible.value = true
+}
+
+function isBilibili(url) {
+  return /bilibili\.com/i.test(url || '')
+}
+
+function bilibiliEmbed(url) {
+  const bvid = (url || '').match(/BV[0-9A-Za-z]+/)
+  return bvid
+    ? `https://player.bilibili.com/player.html?isOutside=true&bvid=${bvid[0]}&page=1&high_quality=1&danmaku=0&autoplay=1`
+    : url
 }
 
 onMounted(async () => {
@@ -85,6 +105,13 @@ onMounted(async () => {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.player-frame {
+  width: 100%;
+  height: 405px;
+  border-radius: 6px;
+  background: #000;
+  display: block;
 }
 .player-desc {
   margin-top: 12px;
